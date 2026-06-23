@@ -1,0 +1,73 @@
+<section class="wrap">
+
+  <header class="top">
+    <a class="back" routerLink="/pokemon">← Volver</a>
+    <h1>Pokémon Especiales</h1>
+  </header>
+
+  <div class="top center">
+    <input
+      class="search big"
+      type="text"
+      placeholder="Buscar por nombre o ID"
+      (input)="setFilter($any($event.target).value)"
+    />
+  </div>
+
+  <nav class="tabs">
+    @for (cat of categories(); track cat.key) {
+      <button
+        class="tab"
+        [class.active]="activeCategory() === cat.key"
+        [style.--cat-color]="cat.color"
+        (click)="setCategory(cat.key)"
+      >
+        {{ cat.label }}
+      </button>
+    }
+  </nav>
+
+  @if (getActiveCategory(); as category) {
+    <div class="category-header" [style.--cat-color]="category.color">
+      <h2 class="category-title">{{ category.label }}</h2>
+      <p class="category-desc">{{ category.description }}</p>
+    </div>
+
+    @if (category.loading) {
+      <div class="grid">
+        @for (_ of [1,2,3,4,5,6,7,8,9,10,11,12]; track _) {
+          <div class="card sk">
+            <div class="skimg"></div>
+            <div class="skline"></div>
+          </div>
+        }
+      </div>
+    }
+
+    @else if (filteredPokemon().length > 0) {
+      <div class="grid">
+        @for (p of filteredPokemon(); track p.id) {
+          <a class="card" [routerLink]="['/pokemon', p.name]">
+            <img
+              class="sprite"
+              [src]="p.sprite || spriteUrl(p.id)"
+              [alt]="p.name"
+              loading="lazy"
+            />
+            <div class="info">
+              <span class="name">{{ p.name }}</span>
+              <span class="id">#{{ p.id }}</span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+
+    @else {
+      <div class="empty">
+        No se encontraron Pokémon con ese nombre o ID.
+      </div>
+    }
+  }
+
+</section>

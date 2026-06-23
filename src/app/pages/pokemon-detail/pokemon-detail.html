@@ -1,0 +1,112 @@
+<section class="wrap"
+         [style.--type-bg]="typeTheme().bg"
+         [style.--type-accent]="typeTheme().accent"
+         [style.--type-text]="typeTheme().text">
+
+   <header class="top">
+    <button class="back" (click)="goBack()">← Volver</button>
+    <div class="detail-title">Detalle</div>
+  </header>
+
+  <div *ngIf="error()" class="state error">{{ error() }}</div>
+
+  <div *ngIf="loading()" class="state">Cargando…</div>
+
+  <div *ngIf="!loading() && pokemon() as p" class="panel">
+
+    <div class="imgbox" (mousemove)="onParallax($event)" (mouseleave)="resetParallax()">
+      <img class="img" [src]="artworkUrl()!" [alt]="p.name" [style.transform]="imgTransform()" />
+
+      <div class="shinyToggle" title="Alternar sprite shiny">
+        <span class="shinyLabel">Normal</span>
+        <label class="switch">
+          <input type="checkbox" [checked]="showShiny()" (change)="setShiny($any($event.target).checked)" />
+          <span class="slider"></span>
+        </label>
+        <span class="shinyLabel">Shiny</span>
+      </div>
+
+      <div class="evo-section">
+        <div *ngIf="loadingEvolution()" class="evo-loading">Cargando evoluciones...</div>
+        <div *ngIf="!loadingEvolution() && evolutionChain().length > 0" class="evo-chain">
+          <ng-container *ngFor="let evo of evolutionChain(); let last = last; let first = first">
+            <div class="evo-wrapper">
+              <span *ngIf="!first && evo.evolutionTrigger" class="evo-level">{{ evo.evolutionTrigger }}</span>
+              <a class="evo-stage" [routerLink]="['/pokemon', evo.name]" [class.current]="evo.id === p.id">
+                <img *ngIf="evo.sprite" [src]="evo.sprite" [alt]="evo.name" class="evo-img" />
+                <span class="evo-name">{{ evo.name }}</span>
+                <span class="evo-id">#{{ evo.id }}</span>
+              </a>
+            </div>
+            <span *ngIf="!last" class="evo-arrow">→</span>
+          </ng-container>
+        </div>
+        <div *ngIf="!loadingEvolution() && evolutionChain().length === 0" class="evo-none">
+          Este Pokémon no tiene evoluciones.
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <h2 class="name">{{ p.name }}</h2>
+
+      <div class="sub">
+        <span class="id">#{{ p.id }}</span>
+        <span class="dot">·</span>
+        <span class="muted">PokéAPI</span>
+      </div>
+      <div class="actions">
+        <a class="json" [href]="'https://pokeapi.co/api/v2/pokemon/' + p.id" target="_blank" rel="noreferrer">
+          Ver JSON en PokeAPI
+        </a>
+        <button
+          class="team-btn"
+          [class.in-team]="isInTeam()"
+          [disabled]="!isInTeam() && teamService.isFull()"
+          (click)="toggleTeam()"
+        >
+          {{ isInTeam() ? '★ En equipo' : (teamService.isFull() ? 'Equipo lleno' : '☆ Añadir al equipo') }}
+        </button>
+      </div>
+
+      <div class="meta">
+        <span class="chip"><span class="k">Altura</span> <span class="v">{{ p.height }}</span></span>
+        <span class="chip"><span class="k">Peso</span> <span class="v">{{ p.weight }}</span></span>
+      </div>
+
+      <div class="block">
+        <h3>Tipos</h3>
+        <div class="chips">
+          <span *ngFor="let t of p.types" class="chip type">{{ t.type.name }}</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Stats</h3>
+        <div class="stats">
+          <div *ngFor="let s of p.stats" class="stat">
+            <span class="stat-k">{{ s.stat.name }}</span>
+            <span class="stat-v">{{ s.base_stat }}</span>
+            <div class="bar">
+              <div class="fill" [style.width.%]="(s.base_stat / 255) * 100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Habilidades</h3>
+        <ul class="list">
+          <li *ngFor="let a of p.abilities" class="li">
+            <span class="cap">{{ a.ability.name }}</span>
+            <span *ngIf="a.is_hidden" class="tag">Oculta</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="!loading() && !pokemon()" class="state">No hay datos para mostrar.</div>
+
+</section>

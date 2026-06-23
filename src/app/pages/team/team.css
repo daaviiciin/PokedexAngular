@@ -1,0 +1,440 @@
+body {
+  margin: 0;
+  padding: 0;
+  background: #e0f2fe;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  color: #111827;
+  position: relative;
+  z-index: 1;
+}
+
+.wrap::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(900px 360px at 16% 6%, rgba(59,130,246,0.18), transparent 62%),
+              radial-gradient(820px 320px at 92% 16%, rgba(59,130,246,0.12), transparent 58%),
+              radial-gradient(900px 360px at 70% 110%, rgba(59,130,246,0.10), transparent 60%),
+              #e0f2fe;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: #1e3a8a;
+  flex: 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  border: 1px solid #3b82f6;
+  background: #fff;
+  color: #3b82f6;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13px;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.btn:hover {
+  background: #3b82f6;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.clear-btn {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.clear-btn:hover {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(239,68,68,0.25);
+}
+
+.team-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+
+.team-count {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.team-card {
+  position: relative;
+  border-radius: 20px;
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  overflow: hidden;
+}
+
+.team-card.filled {
+  border-color: var(--type-accent);
+  background: linear-gradient(135deg, var(--type-bg) 0%, #fff 100%);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+.team-card.filled:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--type-accent) 25%, transparent);
+  border-color: var(--type-accent);
+  animation-play-state: paused;
+}
+
+.team-card.empty {
+  border-style: dashed;
+  min-height: 200px;
+}
+
+.card-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.pokemon-img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+  transition: transform 140ms ease;
+}
+
+.team-card.filled:hover .pokemon-img {
+  transform: scale(1.1);
+}
+
+.pokemon-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.pokemon-name {
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: capitalize;
+  color: var(--type-accent, #1e3a8a);
+}
+
+.pokemon-id {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.team-card.filled:hover .remove-btn {
+  opacity: 1;
+}
+
+.remove-btn:hover {
+  transform: scale(1.1);
+  background: #dc2626;
+}
+
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 200px;
+  gap: 8px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #cbd5e1;
+  font-weight: 300;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+}
+
+.empty-state p {
+  margin: 0 0 12px;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.empty-state .btn {
+  margin-top: 16px;
+}
+
+.mega-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 8px;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+}
+
+.moves-section {
+  padding: 0 16px 16px;
+}
+
+.moves-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.moves-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.edit-moves-btn {
+  border: 1px solid var(--type-accent, #3b82f6);
+  background: transparent;
+  color: var(--type-accent, #3b82f6);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.edit-moves-btn:hover,
+.edit-moves-btn.active {
+  background: var(--type-accent, #3b82f6);
+  color: #fff;
+}
+
+.moves-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.move-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.move-power {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.move-editor {
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  background: rgba(255,255,255,0.6);
+}
+
+.editor-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.available-moves-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.available-moves-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.available-moves-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.type-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.type-group-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 6px;
+  width: fit-content;
+  text-transform: capitalize;
+}
+
+.type-group-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.available-move-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.available-move-btn:hover {
+  border-color: var(--move-color, #3b82f6);
+}
+
+.available-move-btn.selected {
+  border-color: var(--move-color, #3b82f6);
+  background: color-mix(in srgb, var(--move-color, #3b82f6) 10%, #fff);
+  box-shadow: 0 0 0 1px var(--move-color, #3b82f6);
+}
+
+.available-move-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.am-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.am-details {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.am-stat {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+@media (max-width: 640px) {
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .pokemon-img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .pokemon-name {
+    font-size: 14px;
+  }
+
+  .card-link {
+    padding: 16px 12px;
+  }
+}

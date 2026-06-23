@@ -1,0 +1,372 @@
+body {
+  margin: 0;
+  padding: 0;
+  background: #e0f2fe;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  color: #111827;
+  position: relative;
+  z-index: 1;
+}
+
+.wrap::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(900px 360px at 16% 6%, rgba(59,130,246,0.18), transparent 62%),
+              radial-gradient(820px 320px at 92% 16%, rgba(59,130,246,0.12), transparent 58%),
+              radial-gradient(900px 360px at 70% 110%, rgba(59,130,246,0.10), transparent 60%),
+              #e0f2fe;
+}
+
+.top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.top.center {
+  justify-content: center;
+}
+
+.header-main {
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  color: #1e3a8a;
+  text-align: center;
+  position: relative;
+  display: inline-block;
+}
+
+h1::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  border-radius: 2px;
+}
+
+.btn {
+  border: 1px solid #3b82f6;
+  background: #3b82f6;
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.btn.back {
+  background: #fff;
+  color: #3b82f6;
+  border: 1px solid #3b82f6;
+}
+
+.btn.back:hover {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.region-card {
+  --region-color: #3b82f6;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  color: inherit;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  overflow: hidden;
+
+  opacity: 0;
+  animation: slideIn 0.5s ease forwards, float 3.5s ease-in-out infinite;
+  animation-delay: var(--delay), calc(var(--delay) + 0.5s);
+
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.region-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--region-color), transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.5;
+  transition: opacity 200ms ease;
+}
+
+.region-card::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, var(--region-color) 0%, transparent 70%);
+  opacity: 0.06;
+  transition: opacity 200ms ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.region-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12), 0 0 0 2px var(--region-color);
+  animation-play-state: running, paused;
+}
+
+.region-card:hover::before {
+  opacity: 1;
+}
+
+.region-card:hover::after {
+  opacity: 0.12;
+}
+
+.region-card:active {
+  transform: translateY(-6px) scale(1.01);
+}
+
+.region-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--region-color);
+  color: #fff;
+  font-weight: 900;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 2;
+}
+
+.region-icon {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--region-color), color-mix(in srgb, var(--region-color), #000 20%));
+  border-radius: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--region-color) 40%, transparent);
+}
+
+.pokeball {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(to bottom, #fff 0%, #fff 45%, #1a1a1a 45%, #1a1a1a 55%, #fff 55%, #fff 100%);
+  border-radius: 50%;
+  border: 3px solid #1a1a1a;
+}
+
+.pokeball::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 3px solid #1a1a1a;
+  border-radius: 50%;
+}
+
+.region-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  z-index: 1;
+}
+
+.region-name {
+  text-transform: capitalize;
+  font-weight: 900;
+  font-size: 20px;
+  color: #1e293b;
+  transition: color 200ms ease;
+}
+
+.region-card:hover .region-name {
+  color: var(--region-color);
+}
+
+.region-games {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.region-arrow {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--region-color);
+  transition: transform 200ms ease;
+  z-index: 1;
+}
+
+.region-card:hover .region-arrow {
+  transform: translateX(6px);
+}
+
+.sk {
+  pointer-events: none;
+  opacity: 1 !important;
+  animation: shimmerCard 1.5s infinite linear !important;
+}
+
+.sk .region-icon,
+.sk .region-badge {
+  display: none;
+}
+
+.skbox,
+.skline {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 50%, #e5e7eb 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.skbox.region-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.skline {
+  width: 100%;
+  height: 20px;
+}
+
+.skline.small {
+  width: 65%;
+  height: 14px;
+  margin-top: 8px;
+}
+
+.region-info {
+  flex: 1;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+
+}
+
+@keyframes shimmerCard {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.state {
+  padding: 14px;
+  border: 1px dashed #f87171;
+  border-radius: 16px;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.state.error {
+  border-style: solid;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 24px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .region-card {
+    padding: 16px;
+  }
+
+  .region-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .pokeball {
+    width: 22px;
+    height: 22px;
+  }
+
+  .region-name {
+    font-size: 18px;
+  }
+
+  .region-badge {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+}

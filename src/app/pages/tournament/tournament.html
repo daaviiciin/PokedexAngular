@@ -1,0 +1,319 @@
+<section class="wrap">
+  <header class="header">
+    <a class="btn back" routerLink="/pokemon">← Volver</a>
+    <h1>Torneo Pokemon</h1>
+    @if (phase() !== 'setup') {
+      <div class="round-indicator">
+        Ronda {{ currentRound() }}/{{ totalRounds() }}
+      </div>
+    }
+  </header>
+
+  @if (phase() === 'setup') {
+    <div class="setup-container">
+      @if (team().length === 0) {
+        <div class="empty-card">
+          <div class="empty-icon">🎮</div>
+          <h2>No tienes equipo</h2>
+          <p>Necesitas al menos un Pokémon en tu equipo para participar en el torneo.</p>
+          <a class="btn primary" routerLink="/pokemon">Ir a la Pokédex</a>
+        </div>
+      } @else {
+        <div class="team-preview-section">
+          <h2>Tu Equipo de Combate</h2>
+          <p class="subtitle">Estos son los Pokémon que lucharán por ti en el torneo</p>
+
+          <div class="team-preview-grid">
+            @for (pokemon of team(); track pokemon.id; let i = $index) {
+              <div class="team-preview-card" [style.--delay]="(i * 0.1) + 's'">
+                <div class="preview-position">{{ i + 1 }}</div>
+                <img [src]="pokemon.sprite" [alt]="pokemon.name" class="preview-sprite" />
+                <div class="preview-info">
+                  <span class="preview-name">{{ pokemon.name }}</span>
+                  <span class="preview-type">{{ pokemon.type || 'Normal' }}</span>
+                </div>
+              </div>
+            }
+
+            @for (i of [1,2,3,4,5,6].slice(team().length); track i) {
+              <div class="team-preview-card empty-slot">
+                <div class="empty-slot-icon">+</div>
+                <span class="empty-slot-text">Slot vacío</span>
+              </div>
+            }
+          </div>
+
+          <div class="team-stats">
+            <div class="stat-item">
+              <span class="stat-label">Pokémon</span>
+              <span class="stat-value">{{ team().length }}/6</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Nivel medio</span>
+              <span class="stat-value">{{ teamAverageStats() }}</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Rondas</span>
+              <span class="stat-value">{{ totalRounds() }}</span>
+            </div>
+          </div>
+
+          <div class="tournament-rules">
+            <h3>Reglas del Torneo</h3>
+            <ul>
+              <li>Derrota a 3 entrenadores para ser el campeón</li>
+              <li>Tu equipo se cura entre rondas</li>
+              <li>Tienes 3 pociones por combate</li>
+              <li>Los rivales serán más fuertes en cada ronda</li>
+            </ul>
+          </div>
+
+          <button class="btn primary big start-btn" (click)="startTournament()">
+            <span class="btn-icon">⚔️</span>
+            Comenzar Torneo
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (phase() !== 'setup' && phase() !== 'victory' && phase() !== 'defeat') {
+    <div class="battle-screen">
+
+      <div class="battle-arena">
+        <div class="arena-bg"></div>
+
+        <div class="trainer-info opponent-info">
+          <span class="trainer-emoji">{{ opponent()?.sprite }}</span>
+          <span class="trainer-name">{{ opponent()?.name }}</span>
+          <div class="pokeballs">
+            @for (p of opponent()?.team || []; track p.id) {
+              <span class="pokeball-icon" [class.fainted]="p.fainted">●</span>
+            }
+          </div>
+        </div>
+
+        <div class="pokemon-display opponent-pokemon">
+          <div class="pokemon-status-bar">
+            <span class="pokemon-name">{{ currentOpponentPokemon()?.name }}</span>
+            <div class="hp-container">
+              <div class="hp-bar-bg">
+                <div
+                  class="hp-bar-fill"
+                  [style.width.%]="getHpPercentage(currentOpponentPokemon()!)"
+                  [style.background]="getHpColor(currentOpponentPokemon()!)"
+                ></div>
+              </div>
+              <span class="hp-text">{{ currentOpponentPokemon()?.hp }}/{{ currentOpponentPokemon()?.maxHp }}</span>
+            </div>
+          </div>
+          <img
+            [src]="currentOpponentPokemon()?.sprite"
+            class="battle-sprite opponent-sprite"
+            [class.fainted]="currentOpponentPokemon()?.fainted"
+          />
+        </div>
+
+        <div class="pokemon-display player-pokemon">
+          <img
+            [src]="currentPlayerPokemon()?.sprite"
+            class="battle-sprite player-sprite"
+            [class.fainted]="currentPlayerPokemon()?.fainted"
+          />
+          <div class="pokemon-status-bar player-bar">
+            <span class="pokemon-name">{{ currentPlayerPokemon()?.name }}</span>
+            <div class="hp-container">
+              <div class="hp-bar-bg">
+                <div
+                  class="hp-bar-fill"
+                  [style.width.%]="getHpPercentage(currentPlayerPokemon()!)"
+                  [style.background]="getHpColor(currentPlayerPokemon()!)"
+                ></div>
+              </div>
+              <span class="hp-text">{{ currentPlayerPokemon()?.hp }}/{{ currentPlayerPokemon()?.maxHp }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trainer-info player-info">
+          <div class="pokeballs">
+            @for (p of player()?.team || []; track p.id) {
+              <span class="pokeball-icon" [class.fainted]="p.fainted" [class.active]="p.id === currentPlayerPokemon()?.id">●</span>
+            }
+          </div>
+          <span class="potion-count">🧪 x{{ player()?.potions }}</span>
+        </div>
+      </div>
+
+      <div class="battle-panel">
+        <div class="battle-log">
+          @for (msg of battleLog().slice(-4); track $index) {
+            <p class="log-message">{{ msg }}</p>
+          }
+        </div>
+
+        @if (phase() === 'action' && !isAnimating()) {
+          <div class="action-menu">
+            <button class="action-btn fight" (click)="showMoves()">
+              <span class="action-icon">⚔️</span>
+              Luchar
+            </button>
+            <button class="action-btn bag" (click)="showBag()">
+              <span class="action-icon">🎒</span>
+              Mochila
+            </button>
+            <button class="action-btn pokemon" (click)="showSwitch()">
+              <span class="action-icon">🔄</span>
+              Pokémon
+            </button>
+            <button class="action-btn run" (click)="flee()">
+              <span class="action-icon">🏃</span>
+              Huir
+            </button>
+          </div>
+        }
+
+        @if (phase() === 'battle' && !isAnimating()) {
+          <div class="moves-menu">
+            <div class="moves-grid">
+              @for (move of currentPlayerPokemon()?.moves || []; track move.name) {
+                <button class="move-btn {{ move.type }}" (click)="useMove(move)">
+                  <span class="move-name">{{ move.name }}</span>
+                  <span class="move-info">
+                    <span class="move-power">POW {{ move.power || '-' }}</span>
+                    <span class="move-acc">ACC {{ move.accuracy }}%</span>
+                  </span>
+                </button>
+              }
+            </div>
+            <button class="btn secondary back-btn" (click)="showActions()">← Volver</button>
+          </div>
+        }
+
+        @if (phase() === 'switch') {
+          <div class="switch-menu">
+            <h3>Elige un Pokémon</h3>
+            <div class="switch-grid">
+              @for (pokemon of player()?.team || []; track pokemon.id) {
+                <button
+                  class="switch-card"
+                  [class.active]="pokemon.id === currentPlayerPokemon()?.id"
+                  [class.fainted]="pokemon.fainted"
+                  [disabled]="pokemon.fainted || pokemon.id === currentPlayerPokemon()?.id"
+                  (click)="switchPokemon(pokemon)"
+                >
+                  <img [src]="pokemon.sprite" class="switch-sprite" />
+                  <div class="switch-info">
+                    <span class="switch-name">{{ pokemon.name }}</span>
+                    <div class="switch-hp-bar">
+                      <div
+                        class="switch-hp-fill"
+                        [style.width.%]="getHpPercentage(pokemon)"
+                        [style.background]="getHpColor(pokemon)"
+                      ></div>
+                    </div>
+                    <span class="switch-hp-text">{{ pokemon.hp }}/{{ pokemon.maxHp }}</span>
+                  </div>
+                  @if (pokemon.fainted) {
+                    <span class="fainted-badge">K.O.</span>
+                  }
+                  @if (pokemon.id === currentPlayerPokemon()?.id) {
+                    <span class="active-badge">EN CAMPO</span>
+                  }
+                </button>
+              }
+            </div>
+            @if (playerAliveCount() > 0 && !currentPlayerPokemon()?.fainted) {
+              <button class="btn secondary back-btn" (click)="showActions()">← Volver</button>
+            }
+          </div>
+        }
+
+        @if (phase() === 'bag') {
+          <div class="bag-menu">
+            <h3>Mochila - Pociones: {{ player()?.potions }}</h3>
+            @if (player()?.potions === 0) {
+              <p class="no-items">No te quedan pociones</p>
+            } @else {
+              <p class="bag-hint">Selecciona un Pokémon para usar la poción</p>
+              <div class="bag-grid">
+                @for (pokemon of player()?.team || []; track pokemon.id) {
+                  <button
+                    class="bag-card"
+                    [class.fainted]="pokemon.fainted"
+                    [class.full-hp]="pokemon.hp === pokemon.maxHp"
+                    [disabled]="pokemon.fainted || pokemon.hp === pokemon.maxHp"
+                    (click)="usePotion(pokemon)"
+                  >
+                    <img [src]="pokemon.sprite" class="bag-sprite" />
+                    <span class="bag-name">{{ pokemon.name }}</span>
+                    <div class="bag-hp">
+                      <div
+                        class="bag-hp-fill"
+                        [style.width.%]="getHpPercentage(pokemon)"
+                        [style.background]="getHpColor(pokemon)"
+                      ></div>
+                    </div>
+                    @if (pokemon.fainted) {
+                      <span class="bag-status">K.O.</span>
+                    } @else if (pokemon.hp === pokemon.maxHp) {
+                      <span class="bag-status full">MAX</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+            <button class="btn secondary back-btn" (click)="showActions()">← Volver</button>
+          </div>
+        }
+
+        @if (isAnimating()) {
+          <div class="animating-indicator">
+            <span class="loading-dots">Esperando</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (phase() === 'victory') {
+    <div class="result-screen victory">
+      <div class="confetti-bg"></div>
+      <div class="result-content">
+        <div class="trophy">🏆</div>
+        <h1>¡CAMPEÓN!</h1>
+        <p>Has derrotado a todos los entrenadores del torneo</p>
+        <div class="victory-team">
+          @for (pokemon of player()?.team || []; track pokemon.id) {
+            <img [src]="pokemon.sprite" class="victory-sprite" [class.fainted]="pokemon.fainted" />
+          }
+        </div>
+        <div class="stats-summary">
+          <div class="stat">
+            <span class="stat-num">{{ wins() }}</span>
+            <span class="stat-label">Victorias</span>
+          </div>
+        </div>
+        <button class="btn primary big" (click)="resetTournament()">Nuevo Torneo</button>
+      </div>
+    </div>
+  }
+
+  @if (phase() === 'defeat') {
+    <div class="result-screen defeat">
+      <div class="result-content">
+        <div class="defeat-icon">💔</div>
+        <h1>Derrota...</h1>
+        <p>Todos tus Pokémon han sido derrotados</p>
+        <p class="defeat-round">Llegaste hasta la Ronda {{ currentRound() }}</p>
+        <div class="defeat-team">
+          @for (pokemon of player()?.team || []; track pokemon.id) {
+            <img [src]="pokemon.sprite" class="defeat-sprite" />
+          }
+        </div>
+        <button class="btn primary big" (click)="resetTournament()">Intentar de nuevo</button>
+      </div>
+    </div>
+  }
+
+</section>

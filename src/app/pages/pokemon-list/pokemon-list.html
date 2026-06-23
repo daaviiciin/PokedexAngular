@@ -1,0 +1,119 @@
+<section class="wrap">
+
+  <header class="top center">
+    <h1>Aitor Te Odio, Por No Ponerte Otro Digamos, Adjetivo Calificativo</h1>
+  </header>
+
+  <div class="top center">
+    <a class="btn regions-btn" routerLink="/regions">
+      Explorar por Regiones
+    </a>
+    <a class="btn regions-btn" routerLink="/especiales">
+      Pokémon Especiales
+    </a>
+    <a class="btn regions-btn" routerLink="/equipo">
+      Mi Equipo
+    </a>
+    <a class="btn tournament-btn" routerLink="/torneo">
+      Torneo
+    </a>
+  </div>
+
+  <div class="top center">
+    <input
+      class="search big"
+      type="text"
+      placeholder="Buscar por nombre o ID"
+      (input)="setFilter($any($event.target).value)"
+    />
+  </div>
+
+  <div class="top" style="justify-content: space-between;">
+    <label class="selectWrap">
+      Por página
+      <select
+        class="select"
+        (change)="setLimit($any($event.target).value)"
+      >
+        <option [selected]="limit() === 12" value="12">12</option>
+        <option [selected]="limit() === 24" value="24">24</option>
+        <option [selected]="limit() === 48" value="48">48</option>
+      </select>
+    </label>
+
+    <div class="pager">
+      <button
+        class="btn"
+        (click)="prev()"
+        [disabled]="offset() === 0"
+      >
+        Anterior
+      </button>
+
+      <button
+        class="btn"
+        (click)="next()"
+        [disabled]="offset() + limit() >= total()"
+      >
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="state error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="grid">
+      @for (_ of [1,2,3,4,5,6,7,8,9,10,11,12]; track _) {
+        <div class="card sk">
+          <div class="row">
+            <div class="sprite skbox"></div>
+            <div class="info" style="width: 100%">
+              <div class="skline"></div>
+              <div class="skline small"></div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @else {
+    <div class="grid">
+      @for (
+        p of (searchResult() !== null ? searchResult()! : items());
+        track p.name
+      ) {
+        <a
+          class="card"
+          [routerLink]="['/pokemon', p.name]"
+        >
+          <div class="row">
+            <img
+              class="sprite"
+              [src]="spriteUrl(getIdFromUrl(p.url))"
+              [alt]="'Sprite de ' + p.name"
+              loading="lazy"
+            />
+            <div class="info">
+              <div class="topline">
+                <span class="name">{{ p.name }}</span>
+                <span class="id">#{{ getIdFromUrl(p.url) }}</span>
+              </div>
+              <span class="hint">Ver detalle →</span>
+            </div>
+          </div>
+        </a>
+      }
+
+      @if ((searchResult() !== null && searchResult()!.length === 0)) {
+        <div class="state">
+          No se encontraron Pokémon.
+        </div>
+      }
+    </div>
+  }
+
+</section>

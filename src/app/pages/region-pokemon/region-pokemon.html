@@ -1,0 +1,95 @@
+<section class="wrap" [style.--region-color]="getRegionColor()">
+
+  <header class="top center">
+    <h1>
+      <span class="region-badge">{{ getRegionGen() }}</span>
+      Region de {{ regionName() }}
+    </h1>
+  </header>
+
+  <div class="top center">
+    <a class="btn back" routerLink="/regions">← Volver a regiones</a>
+  </div>
+
+  <div class="top center">
+    <input
+      class="search big"
+      type="text"
+      placeholder="Buscar por nombre o ID"
+      (input)="setFilter($any($event.target).value)"
+    />
+  </div>
+
+  <div class="top" style="justify-content: space-between;">
+    <label class="selectWrap">
+      Por pagina
+      <select class="select" (change)="setLimit($any($event.target).value)">
+        <option [selected]="limit() === 12" value="12">12</option>
+        <option [selected]="limit() === 24" value="24">24</option>
+        <option [selected]="limit() === 48" value="48">48</option>
+      </select>
+    </label>
+
+    <div class="info-total">
+      {{ total() }} Pokemon en esta region
+    </div>
+
+    <div class="pager">
+      <button class="btn" (click)="prev()" [disabled]="offset() === 0 || searchResult() !== null">
+        Anterior
+      </button>
+      <button class="btn" (click)="next()" [disabled]="offset() + limit() >= total() || searchResult() !== null">
+        Siguiente
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="state error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="grid">
+      @for (_ of [1,2,3,4,5,6,7,8,9,10,11,12]; track _) {
+        <div class="card sk">
+          <div class="row">
+            <div class="sprite skbox"></div>
+            <div class="info" style="width: 100%">
+              <div class="skline"></div>
+              <div class="skline small"></div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @else {
+    <div class="grid">
+      @for (p of displayItems(); track p.name) {
+        <a class="card" [routerLink]="['/pokemon', p.name]">
+          <div class="row">
+            <img
+              class="sprite"
+              [src]="spriteUrl(getIdFromUrl(p.url))"
+              [alt]="'Sprite de ' + p.name"
+              loading="lazy"
+            />
+            <div class="info">
+              <div class="topline">
+                <span class="name">{{ p.name }}</span>
+                <span class="id">#{{ getIdFromUrl(p.url) }}</span>
+              </div>
+              <span class="hint">Ver detalle →</span>
+            </div>
+          </div>
+        </a>
+      }
+
+      @if (displayItems().length === 0) {
+        <div class="state">No se encontraron Pokemon.</div>
+      }
+    </div>
+  }
+
+</section>

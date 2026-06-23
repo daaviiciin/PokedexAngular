@@ -1,0 +1,120 @@
+<section class="wrap">
+
+  <header class="top">
+    <a class="btn back-btn" routerLink="/pokemon">← Volver</a>
+    <h1>Mi Equipo</h1>
+  </header>
+
+  <div class="team-info">
+    <span class="team-count">{{ teamService.teamCount() }}/6 Pokémon</span>
+    @if (teamService.teamCount() > 0) {
+      <button class="btn clear-btn" (click)="clearTeam()">Vaciar equipo</button>
+    }
+  </div>
+
+  <div class="team-grid">
+    @for (slot of [0,1,2,3,4,5]; track slot) {
+      @if (teamService.team()[slot]; as pokemon) {
+        <div
+          class="team-card filled"
+          [style.--type-bg]="getTypeColor(pokemon.type).bg"
+          [style.--type-accent]="getTypeColor(pokemon.type).accent"
+        >
+          <button class="remove-btn" (click)="removePokemon(pokemon.id)">×</button>
+
+          @if (teamService.isMega(pokemon)) {
+            <span class="mega-badge">MEGA</span>
+          }
+
+          <a [routerLink]="['/pokemon', pokemon.name]" class="card-link">
+            <img [src]="pokemon.sprite" [alt]="pokemon.name" class="pokemon-img" />
+            <div class="pokemon-info">
+              <span class="pokemon-name">{{ pokemon.name }}</span>
+              <span class="pokemon-id">#{{ pokemon.id }}</span>
+            </div>
+          </a>
+
+          <div class="moves-section">
+            <div class="moves-header">
+              <span class="moves-title">Ataques</span>
+              @if (teamService.isMega(pokemon)) {
+                <button
+                  class="edit-moves-btn"
+                  (click)="toggleEditing(pokemon.id)"
+                  [class.active]="editingId() === pokemon.id"
+                >
+                  {{ editingId() === pokemon.id ? 'Cerrar' : 'Editar' }}
+                </button>
+              }
+            </div>
+            <div class="moves-list">
+              @for (move of getMoves(pokemon); track move.name) {
+                <span
+                  class="move-tag"
+                  [style.background]="getMoveTypeColor(move.type)"
+                >
+                  {{ move.name }}
+                  @if (move.power > 0) {
+                    <span class="move-power">{{ move.power }}</span>
+                  }
+                </span>
+              }
+            </div>
+          </div>
+
+          @if (teamService.isMega(pokemon) && editingId() === pokemon.id) {
+            <div class="move-editor">
+              <p class="editor-hint">Elige hasta 4 ataques ({{ getMoves(pokemon).length }}/4)</p>
+              <div class="available-moves-scroll">
+                @for (type of moveTypes; track type) {
+                  <div class="type-group">
+                    <span class="type-group-label" [style.background]="getMoveTypeColor(type)">
+                      {{ typeNames[type] || type }}
+                    </span>
+                    <div class="type-group-moves">
+                      @for (move of getMovesOfType(type); track move.name) {
+                        <button
+                          class="available-move-btn"
+                          [class.selected]="isMoveSelected(pokemon, move)"
+                          [class.disabled]="!isMoveSelected(pokemon, move) && !canAddMove(pokemon)"
+                          [style.--move-color]="getMoveTypeColor(move.type)"
+                          (click)="toggleMove(pokemon, move)"
+                        >
+                          <span class="am-name">{{ move.name }}</span>
+                          <span class="am-details">
+                            @if (move.power > 0) {
+                              <span class="am-stat">POW {{ move.power }}</span>
+                            } @else {
+                              <span class="am-stat">Estado</span>
+                            }
+                            <span class="am-stat">ACC {{ move.accuracy }}%</span>
+                          </span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="team-card empty">
+          <div class="empty-content">
+            <span class="empty-icon">+</span>
+            <span class="empty-text">Slot vacío</span>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  @if (teamService.teamCount() === 0) {
+    <div class="empty-state">
+      <p>Tu equipo está vacío.</p>
+      <p>Visita el detalle de cualquier Pokémon y pulsa "Añadir al equipo" para empezar.</p>
+      <a class="btn" routerLink="/pokemon">Explorar Pokémon</a>
+    </div>
+  }
+
+</section>

@@ -1,0 +1,54 @@
+<section class="wrap">
+
+  <header class="top center header-main">
+    <h1>Regiones del Mundo Pokemon</h1>
+  </header>
+
+  <div class="top center">
+    <a class="btn back" routerLink="/pokemon">← Volver a la lista</a>
+  </div>
+
+  @if (error()) {
+    <div class="state error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="grid">
+      @for (i of [1,2,3,4,5,6,7,8]; track i) {
+        <div class="region-card sk" [style.--delay]="((i-1) * 0.08) + 's'">
+          <div class="skbox region-img"></div>
+          <div class="region-info">
+            <div class="skline"></div>
+            <div class="skline small"></div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @else {
+    <div class="grid">
+      @for (region of regions(); track region.name; let i = $index) {
+        <a
+          class="region-card"
+          [routerLink]="['/region', region.name]"
+          [style.--region-color]="getRegionInfo(region.name).color"
+          [style.--delay]="(i * 0.08) + 's'"
+        >
+          <div class="region-badge" [style.background]="getRegionInfo(region.name).color">
+            {{ getRegionInfo(region.name).gen }}
+          </div>
+          <div class="region-icon">
+            <span class="pokeball"></span>
+          </div>
+          <div class="region-content">
+            <span class="region-name">{{ region.name }}</span>
+            <span class="region-games">{{ getRegionInfo(region.name).games }}</span>
+          </div>
+          <span class="region-arrow">→</span>
+        </a>
+      }
+    </div>
+  }
+
+</section>
